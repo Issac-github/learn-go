@@ -4,6 +4,7 @@ import (
 	"crypto/rand"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 )
 
@@ -42,5 +43,5 @@ func ValidatePriority(value int) bool {
 }
 
 func ValidateTitle(value string) bool {
-	return len(value) > 0
+	return strings.TrimSpace(value) != ""
 }

@@ -15,6 +15,15 @@ type TaskService struct {
 	storage  storagelib.TaskStorage
 }
 
+type TaskFilter int
+
+const (
+	FilterAll TaskFilter = iota
+	FilterIncomplete
+	FilterCompleted
+	FilterHighPriority
+)
+
 func NewTask(storage storagelib.TaskStorage) (*TaskService, error) {
 	taskList, err := storage.Load()
 	if err != nil {
@@ -28,7 +37,31 @@ func NewTask(storage storagelib.TaskStorage) (*TaskService, error) {
 }
 
 func (t *TaskService) ListTask() []modellib.TaskItem {
-	return t.TaskList
+	return append([]modellib.TaskItem(nil), t.TaskList...)
+}
+
+func (t *TaskService) FilterTasks(filter TaskFilter) []modellib.TaskItem {
+	filtered := make([]modellib.TaskItem, 0)
+
+	for _, item := range t.TaskList {
+		matches := false
+		switch filter {
+		case FilterAll:
+			matches = true
+		case FilterIncomplete:
+			matches = !item.Completed
+		case FilterCompleted:
+			matches = item.Completed
+		case FilterHighPriority:
+			matches = item.Priority == 1
+		}
+
+		if matches {
+			filtered = append(filtered, item)
+		}
+	}
+
+	return filtered
 }
 
 func (t *TaskService) ListParsedTask() []modellib.ParsedTaskItem {
@@ -83,12 +116,22 @@ func (t *TaskService) DeleteTask(id string) error {
 	return fmt.Errorf("没有找到任务: %s", id)
 }
 
-func (t *TaskService) EditTask(id string, newTask modellib.TaskItem) error {
+func (t *TaskService) EditTask(id string, title *string, priority *int) error {
 	for index := range t.TaskList {
 		if t.TaskList[index].ID == id {
-			task := t.TaskList[index]
-			newTask.CreatedAt = task.CreatedAt
-			t.TaskList[index] = newTask
+			if title != nil {
+				if err := t.TaskList[index].UpdateTitle(*title); err != nil {
+					return err
+				}
+			}
+
+			if priority != nil {
+				if *priority < 1 || *priority > 3 {
+					return fmt.Errorf("优先级必须是 1 至 3")
+				}
+				t.TaskList[index].Priority = *priority
+			}
+
 			err := t.storage.Save(t.TaskList)
 			if err != nil {
 				return err
