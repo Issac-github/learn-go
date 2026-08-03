@@ -12,6 +12,22 @@ class Record:
     note: str = ""
     source: str = "manual"
 
+    def __str__(self) -> str:
+        type_name = {
+            "income": "收入",
+            "expense": "支出",
+        }.get(self.type, "未知")
+
+        return (
+            f"{self.id:<4} "
+            f"{type_name:<4} "
+            f"{self.amount:<10.2f} "
+            f"{self.category:<8} "
+            f"{self.date:<12} "
+            f"{self.source:<10} "
+            f"{self.note}"
+        )
+
     def to_dict(self):
         return {
             "id": self.id,

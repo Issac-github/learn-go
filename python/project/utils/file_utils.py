@@ -1,16 +1,14 @@
 import json
 from pathlib import Path
-from typing import Optional
 
-from src.model import Record
+from models.record import Record
 
-DEFAULT_FILE_PATH = Path(__file__).resolve().parent / "data.json"
+DEFAULT_FILE_PATH = Path(__file__).resolve().parent.parent / "data" / "records.json"
 
 
 def load_data(file_path: str | Path | None = None) -> list[Record]:
     file_path = file_path or DEFAULT_FILE_PATH
-    file = Path(Path(file_path))
-    # file = Path(file_path) if file_path else DEFAULT_FILE_PATH
+    file = Path(file_path)
 
     if file.is_file():
         try:
@@ -23,6 +21,7 @@ def load_data(file_path: str | Path | None = None) -> list[Record]:
             print(f"JSON 文件格式错误：第 {e.lineno} 行，第 {e.colno} 列")
             return []
         if not isinstance(raw_json, list):
+            print("JSON 数据必须是列表")
             return []
 
         record_list = []
@@ -49,7 +48,10 @@ def load_data(file_path: str | Path | None = None) -> list[Record]:
         return default_data
 
 
-def save_data(data: list, file_path: str = DEFAULT_FILE_PATH) -> tuple[bool, str]:
+def save_data(
+    data: list[dict],
+    file_path: str | Path = DEFAULT_FILE_PATH,
+) -> tuple[bool, str]:
     try:
         with open(file_path, "w", encoding="utf-8") as f:
             json.dump(data, f, ensure_ascii=False, indent=2)
