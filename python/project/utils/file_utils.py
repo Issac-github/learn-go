@@ -35,7 +35,7 @@ def load_data(file_path: str | Path | None = None) -> list[Record]:
                 print(f"第 {index} 条记录缺少字段：{e}")
                 continue
             except (TypeError, ValueError) as e:
-                print(f"第 {index} 条记录字段类型错误：{e}")
+                print(f"第 {index} 条记录无效：{e}")
                 continue
             record_list.append(record)
         return record_list

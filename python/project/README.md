@@ -14,8 +14,9 @@
 - 删除记录前确认
 - 修改后自动保存到 JSON 文件
 - 处理文件不存在和 JSON 格式错误
-
-异步同步银行、微信和支付宝账单的功能目录已经建立，具体实现将在下一阶段完成。
+- 并发同步银行、微信和支付宝模拟账单
+- 对外部同步请求进行超时处理
+- 使用外部交易 ID 避免重复导入
 
 ## 环境要求
 
@@ -74,6 +75,11 @@ project/
 │   └── file_utils.py
 ├── data/
 │   └── records.json
+├── tests/
+│   ├── test_file_utils.py
+│   ├── test_record.py
+│   ├── test_record_service.py
+│   └── test_sync_service.py
 ├── pyproject.toml
 └── README.md
 ```
@@ -85,6 +91,14 @@ project/
 - `services/sync_service.py`：外部账单同步功能。
 - `utils/file_utils.py`：读取和保存 JSON 数据。
 - `main.py`：处理菜单、用户输入和程序入口。
+
+## 测试
+
+项目使用 Python 标准库中的 `unittest`：
+
+```bash
+poetry run python -m unittest discover -s tests -v
+```
 
 ## 数据格式
 
@@ -99,7 +113,8 @@ project/
     "category": "餐饮",
     "note": "午饭",
     "date": "2026-08-03",
-    "source": "manual"
+    "source": "manual",
+    "external_id": ""
   }
 ]
 ```
@@ -113,3 +128,4 @@ project/
 - `note`：备注
 - `date`：`YYYY-MM-DD` 格式的日期
 - `source`：记录来源，手动添加时为 `manual`
+- `external_id`：外部平台交易 ID，手动添加的记录为空

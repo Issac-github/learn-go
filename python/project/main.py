@@ -1,3 +1,5 @@
+import asyncio
+
 from datetime import datetime
 
 from models.record import Record
@@ -174,7 +176,9 @@ def show_menu(record_list: list[Record]):
                 except ValueError as e:
                     print("参数类型错误")
         elif choice == 6:
-            sync_external_records()
+            asyncio.run(
+                sync_external_records(record_list)
+            )
         elif choice == 0:
             return
         else:

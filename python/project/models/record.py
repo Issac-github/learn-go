@@ -11,6 +11,7 @@ class Record:
     date: str = field(default_factory=lambda: datetime.now().strftime("%Y-%m-%d"))
     note: str = ""
     source: str = "manual"
+    external_id: str = ""
 
     def __str__(self) -> str:
         type_name = {
@@ -28,7 +29,7 @@ class Record:
             f"{self.note}"
         )
 
-    def to_dict(self):
+    def to_dict(self) -> dict:
         return {
             "id": self.id,
             "type": self.type,
@@ -36,22 +37,39 @@ class Record:
             "note": self.note,
             "category": self.category,
             "date": self.date,
-            "source": self.source
+            "source": self.source,
+            "external_id": self.external_id,
         }
 
     @classmethod
     def from_dict(cls, data: dict) -> "Record":
+        record_id = int(data["id"])
+        record_type = str(data["type"])
+        amount = float(data["amount"])
+        category = str(data["category"]).strip()
+        date = str(data.get("date", datetime.now().strftime("%Y-%m-%d")))
+
+        if record_id <= 0:
+            raise ValueError("ID 必须大于 0")
+        if record_type not in ["income", "expense"]:
+            raise ValueError("类型必须是 income 或 expense")
+        if amount <= 0:
+            raise ValueError("金额必须大于 0")
+        if not category:
+            raise ValueError("分类不能为空")
+
+        try:
+            datetime.strptime(date, "%Y-%m-%d")
+        except ValueError as error:
+            raise ValueError("日期格式必须是 YYYY-MM-DD") from error
+
         return cls(
-            id=int(data["id"]),
-            type=str(data["type"]),
-            amount=float(data["amount"]),
-            category=str(data["category"]),
+            id=record_id,
+            type=record_type,
+            amount=amount,
+            category=category,
             note=str(data.get("note", "")),
-            date=str(
-                data.get(
-                    "date",
-                    datetime.now().strftime("%Y-%m-%d"),
-                )
-            ),
+            date=date,
             source=str(data.get("source", "manual")),
+            external_id=str(data.get("external_id", "")),
         )

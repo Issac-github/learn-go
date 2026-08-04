@@ -8,11 +8,16 @@ def add_record(record_list: list[Record], data: Record) -> list[Record] | None:
     saved, _ = save_data(data_list)
     if saved is not True:
         print("保存失败")
+        record_list.pop()
         return
     return record_list
 
 
-def show_record_list(record_list: list[Record], title: str = "全部记录", sort_by: str = "id"):
+def show_record_list(
+    record_list: list[Record],
+    title: str = "全部记录",
+    sort_by: str = "id",
+) -> None:
     print(f"====== {title} ======")
 
     if not record_list:
@@ -101,9 +106,11 @@ def analyze_record(record_list: list[Record]) -> dict:
     }
 
 
-def delete_record(record_list: list[Record], record_id: int):
+def delete_record(record_list: list[Record], record_id: int) -> bool:
     found = False
-    for item in record_list:
+    found_item: Record | None = None
+    original_index: int | None = None
+    for index, item in enumerate(record_list):
         if item.id == record_id:
             print(item)
             confirmation = input("确认删除吗？输入 y 删除：").strip().lower()
@@ -112,12 +119,17 @@ def delete_record(record_list: list[Record], record_id: int):
                 return False
             record_list.remove(item)
             found = True
+            found_item = item
+            original_index = index
             break
-    if found:
+    if found and found_item is not None and original_index is not None:
         new_list = [record.to_dict() for record in record_list]
         saved, _ = save_data(new_list)
         if saved is not True:
+            record_list.insert(original_index, found_item)
             print("保存失败")
+            return False
+        return True
     else:
         print("没有找到对应记录")
         return False
